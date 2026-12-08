@@ -1,0 +1,57 @@
+name: Release package
+
+# Builds one zip that works on both Microsoft Edge (Chromium) and Firefox
+# and attaches it to the release. Runs only for tags like v1.0.0.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - name: Validate release tag
+        id: tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+            echo "Packaging version ${TAG#v}"
+          else
+            echo "::notice::Tag '$TAG' does not match vX.Y.Z; no package will be built."
+          fi
+
+  package:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Assemble extension
+        run: |
+          mkdir -p build/opentab
+          cp -r pages scripts styles assets build/opentab/
+          jq --arg v "$VERSION" '.version = $v' manifest.json > build/opentab/manifest.json
+
+      - name: Lint for Firefox
+        run: npx --yes web-ext@10 lint --source-dir build/opentab
+
+      - name: Create zip
+        run: |
+          cd build/opentab
+          zip -r -X "$GITHUB_WORKSPACE/opentab-v$VERSION.zip" .
+
+      - name: Attach zip to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "opentab-v$VERSION.zip" --clobber --repo "$GITHUB_REPOSITORY"

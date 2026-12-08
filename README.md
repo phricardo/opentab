@@ -19,11 +19,16 @@ The goal is simple: when you open a new tab, you should see what matters to you.
 - Native English and Brazilian Portuguese support
 - Open source forever
 
-## Built for Microsoft Edge
+## Built for Microsoft Edge, works on Firefox
 
 OpenTab is especially useful on Microsoft Edge because it helps you replace the default new tab page with your own start page.
 
 Instead of accepting the default Edge experience, you can use OpenTab to make the new tab page cleaner, faster, and more aligned with how you browse.
+
+The same code and the same package also run on Firefox. Minimum versions:
+
+- Microsoft Edge / Chrome 121+
+- Firefox 140+
 
 ## Inspired by Firefox
 
@@ -55,6 +60,10 @@ OpenTab supports:
 - Brazilian Portuguese
 
 The interface is designed to feel natural in both languages.
+
+## Releases
+
+Publishing a GitHub release with a tag in the `vX.Y.Z` format (for example `v1.0.0`) builds `opentab-vX.Y.Z.zip` and attaches it to the release. The same zip can be submitted to both Microsoft Edge Add-ons and Firefox Add-ons (AMO). The extension version inside the zip comes from the tag.
 
 ## Open source forever
 
